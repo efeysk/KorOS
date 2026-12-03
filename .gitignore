@@ -1,0 +1,6 @@
+src/
+build/
+iso/
+*.iso
+rootfs/bin/
+rootfs/dev/

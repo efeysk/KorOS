@@ -1,0 +1,11 @@
+#!/bin/busybox sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mount -t proc none /proc
+mount -t sysfs none /sys
+mount -t devtmpfs none /dev
+hostname korOS
+clear
+echo "================================"
+echo "   KorOS - ilk acilis basarili"
+echo "================================"
+exec setsid cttyhack /bin/sh
