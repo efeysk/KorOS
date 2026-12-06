@@ -1,0 +1,27 @@
+alias ll='ls -la'
+alias fetch='korfetch'
+[ -x /usr/bin/korhelp ] && alias help='korhelp'
+
+setprompt() {
+  E=$(printf '\033')
+  B="\[${E}[1;34m\]"; C="\[${E}[1;36m\]"; R="\[${E}[0m\]"
+  PS1="${B}┌──(${C}${KUSER}${KAT}\h${B})-[${R}\w${B}]
+${B}└─${C}\$${R} "
+}
+
+korname() {
+  n=$(echo "$1" | tr -cd 'A-Za-z0-9_-')
+  if [ -z "$n" ]; then
+    echo "kullanim: korname <isim>   (su an: $KUSER)"
+    return 1
+  fi
+  KUSER=$n
+  setprompt
+}
+
+setprompt
+if [ -z "$KOR_SHOWN" ]; then
+  export KOR_SHOWN=1
+  clear
+  korfetch
+fi

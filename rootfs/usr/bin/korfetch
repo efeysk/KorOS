@@ -1,0 +1,28 @@
+#!/bin/busybox sh
+E=$(printf '\033'); C="${E}[1;36m"; B="${E}[1;34m"; R="${E}[0m"
+CPU=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)
+MEM=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{printf "%d MiB / %d MiB", (t-a)/1024, t/1024}' /proc/meminfo)
+UP=$(awk '{printf "%d dk %d sn", $1/60, $1%60}' /proc/uptime)
+NET=""
+for d in /sys/class/net/*; do
+  i=${d##*/}; [ "$i" = lo ] && continue
+  NET="$i $(cat $d/address)"; break
+done
+printf '%s' "$C"
+cat <<'LOGO'
+ _  __  ___  ____
+| |/ / / _ \|  _ \
+| ' / | | | | |_) |
+| . \ | |_| |  _ <
+|_|\_\ \___/|_| \_\
+LOGO
+printf '%s\n' "$R"
+row() { printf '  %s%-8s%s %s\n' "$B" "$1" "$R" "$2"; }
+row OS      "KorOS (Linux, amnesic live)"
+row Kernel  "$(uname -r)"
+row Host    "$(hostname)"
+row CPU     "$CPU"
+row RAM     "$MEM"
+row Uptime  "$UP"
+row MAC     "${NET:-yok}"
+echo

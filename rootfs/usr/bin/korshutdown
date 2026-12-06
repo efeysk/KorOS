@@ -1,0 +1,13 @@
+#!/bin/busybox sh
+echo "KorOS kapatiliyor..."
+if [ "$1" != "-f" ]; then
+  echo "RAM temizleniyor (birkac saniye surebilir)..."
+  mkdir -p /mnt/wipe
+  FREE=$(awk '/MemAvailable/{print int($2*0.7)}' /proc/meminfo)
+  mount -t tmpfs -o size=${FREE}k tmpfs /mnt/wipe
+  dd if=/dev/zero of=/mnt/wipe/zero bs=1M 2>/dev/null
+  sync
+  rm -f /mnt/wipe/zero
+  umount /mnt/wipe
+fi
+poweroff -f

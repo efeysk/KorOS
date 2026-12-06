@@ -1,0 +1,38 @@
+#!/bin/busybox sh
+E=$(printf '\033')
+B="${E}[1;34m"; C="${E}[1;36m"; Y="${E}[1;33m"; R="${E}[0m"
+
+if [ "$1" = "-a" ]; then
+  echo "${C}Tum BusyBox araclari:${R}"
+  busybox --list | xargs -n 8 | sed 's/^/  /'
+  exit 0
+fi
+
+echo "${B}┌──────────────────────────────────────────┐${R}"
+echo "${B}│${R}  ${C}KorOS${R} - komut rehberi                     ${B}│${R}"
+echo "${B}└──────────────────────────────────────────┘${R}"
+echo
+echo "${Y}Dosya ve klasor${R}"
+echo "  ls        dosyalari listele"
+echo "  cd        klasore gec"
+echo "  cat       dosya icerigini goster"
+echo "  mkdir     klasor olustur"
+echo "  rm        dosya sil"
+echo "  vi        metin duzenle"
+echo
+echo "${Y}Sistem${R}"
+echo "  uname -a  kernel bilgisi"
+echo "  free      RAM durumu"
+echo "  ps        calisan islemler"
+echo "  mount     bagli dosya sistemleri"
+echo "  dmesg     kernel mesajlari"
+echo
+echo "${Y}Ag${R}"
+echo "  ip a      ag arayuzleri"
+echo "  ping      baglanti testi"
+echo
+echo "${Y}Guc${R}"
+echo "  poweroff -f   kapat"
+echo "  reboot -f     yeniden baslat"
+echo
+echo "  ${C}help -a${R}  tum araclarin listesi"
