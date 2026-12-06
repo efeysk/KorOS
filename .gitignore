@@ -8,3 +8,5 @@ alpine/
 *.tar.gz
 initramfs/bin/
 initramfs/dev/
+*.iso.gz
+initramfs/
