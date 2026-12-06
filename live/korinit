@@ -1,0 +1,33 @@
+#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+export HOME=/root
+export TERM=linux
+hostname korOS
+dmesg -n 1
+
+for d in /sys/class/net/*; do
+  i=${d##*/}
+  [ "$i" = lo ] && continue
+  MAC="02:$(od -An -N5 -tx1 /dev/urandom | tr -s ' ' | sed 's/^ //; s/ /:/g')"
+  ip link set dev "$i" down
+  ip link set dev "$i" address "$MAC"
+  ip link set dev "$i" up
+done
+
+KUSER=koruser
+for p in $(cat /proc/cmdline); do
+  case "$p" in kor.user=*) KUSER=${p#kor.user=} ;; esac
+done
+KUSER=$(echo "$KUSER" | tr -cd 'A-Za-z0-9_-')
+[ -z "$KUSER" ] && KUSER=koruser
+
+case "$(cat /proc/cmdline)" in
+  *ttyS0*) KAT='㉿' ;;
+  *)       KAT='@'  ;;
+esac
+export KUSER KAT
+export ENV=/etc/korosrc
+
+setsid cttyhack /bin/sh
+korshutdown
+poweroff -f

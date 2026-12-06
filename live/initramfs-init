@@ -1,0 +1,30 @@
+#!/bin/busybox sh
+export PATH=/bin
+mount -t proc none /proc
+mount -t sysfs none /sys
+mount -t devtmpfs none /dev
+
+echo "KorOS: CD araniyor..."
+FOUND=0
+for n in 1 2 3 4 5 6 7 8 9 10; do
+  for dev in /dev/sr0 /dev/sr1 /dev/sda /dev/sdb; do
+    if [ -b "$dev" ] && mount -t iso9660 -o ro "$dev" /cdrom 2>/dev/null; then
+      [ -f /cdrom/live/korOS.squashfs ] && FOUND=1 && break
+      umount /cdrom
+    fi
+  done
+  [ "$FOUND" = 1 ] && break
+  sleep 1
+done
+[ "$FOUND" = 1 ] || { echo "HATA: korOS.squashfs bulunamadi"; exec sh; }
+
+mount -t squashfs -o loop,ro /cdrom/live/korOS.squashfs /ro || { echo "HATA: squashfs"; exec sh; }
+mount -t tmpfs -o size=75% tmpfs /rw
+mkdir -p /rw/upper /rw/work
+mount -t overlay overlay -o lowerdir=/ro,upperdir=/rw/upper,workdir=/rw/work /newroot || { echo "HATA: overlay"; exec sh; }
+
+mkdir -p /newroot/proc /newroot/sys /newroot/dev
+mount --move /proc /newroot/proc
+mount --move /sys /newroot/sys
+mount --move /dev /newroot/dev
+exec switch_root /newroot /korinit

@@ -4,3 +4,7 @@ iso/
 *.iso
 rootfs/bin/
 rootfs/dev/
+alpine/
+*.tar.gz
+initramfs/bin/
+initramfs/dev/
