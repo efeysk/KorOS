@@ -14,6 +14,7 @@ for d in /sys/class/net/*; do
   ip link set dev "$i" up
 done
 
+udhcpc -i eth0 -q -n >/dev/null 2>&1
 KUSER=koruser
 for p in $(cat /proc/cmdline); do
   case "$p" in kor.user=*) KUSER=${p#kor.user=} ;; esac
