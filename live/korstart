@@ -1,0 +1,24 @@
+#!/bin/bash
+# KorOS baslatici: ./korstart  (kullanici adi icin: ./korstart ahmet)
+cd /workspaces/KorOS || exit 1
+
+pkill qemu-system-x86 2>/dev/null
+
+ISO=build/korOS-alpine.iso
+KERNEL=src/linux/arch/x86/boot/bzImage
+INITRD=build/initramfs-live.gz
+
+for f in "$ISO" "$KERNEL" "$INITRD"; do
+  [ -f "$f" ] || { echo "HATA: $f bulunamadi"; exit 1; }
+done
+
+APPEND="console=ttyS0 panic=1 quiet loglevel=0"
+[ -n "$1" ] && APPEND="$APPEND kor.user=$1"
+
+echo "KorOS aciliyor... (kapatmak icin KorOS icinde: exit)"
+exec qemu-system-x86_64 -m 1024 -nographic \
+  -kernel "$KERNEL" \
+  -initrd "$INITRD" \
+  -cdrom "$ISO" \
+  -netdev user,id=n0 -device e1000,netdev=n0 \
+  -append "$APPEND"

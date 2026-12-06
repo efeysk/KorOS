@@ -1,0 +1,31 @@
+flush ruleset
+
+table inet kor {
+  chain output {
+    type filter hook output priority 0; policy drop;
+    oif "lo" accept
+    ip daddr 127.0.0.0/8 accept
+    meta skuid "tor" accept
+    udp dport 67 accept
+    drop
+  }
+  chain input {
+    type filter hook input priority 0; policy drop;
+    iif "lo" accept
+    ct state established,related accept
+    udp sport 67 accept
+  }
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+  }
+}
+
+table ip kor_nat {
+  chain output {
+    type nat hook output priority -100;
+    meta skuid "tor" return
+    udp dport 53 redirect to :5353
+    oif "lo" return
+    ip protocol tcp redirect to :9040
+  }
+}

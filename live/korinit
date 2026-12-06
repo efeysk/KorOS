@@ -14,7 +14,17 @@ for d in /sys/class/net/*; do
   ip link set dev "$i" up
 done
 
+ip link set lo up
 udhcpc -i eth0 -q -n >/dev/null 2>&1
+
+# Guvenlik duvari: Tor disi her cikis kapali
+nft -f /etc/kor/firewall.nft
+
+# Tor baslat
+mkdir -p /var/lib/tor && chown tor:tor /var/lib/tor && chmod 700 /var/lib/tor
+su -s /bin/sh tor -c "tor -f /etc/tor/torrc" >/var/log/tor.log 2>&1 &
+echo "Tor baglantisi bekleniyor (en fazla 90 sn)..."
+for i in $(seq 1 90); do grep -q "Bootstrapped 100%" /var/log/tor.log 2>/dev/null && break; sleep 1; done
 KUSER=koruser
 for p in $(cat /proc/cmdline); do
   case "$p" in kor.user=*) KUSER=${p#kor.user=} ;; esac

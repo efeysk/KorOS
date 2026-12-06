@@ -1,0 +1,8 @@
+DataDirectory /var/lib/tor
+Log notice stdout
+AvoidDiskWrites 1
+SocksPort 9050
+TransPort 9040
+DNSPort 5353
+VirtualAddrNetworkIPv4 10.192.0.0/10
+AutomapHostsOnResolve 1
