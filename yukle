@@ -1,6 +1,4 @@
-#!/bin/bash
-# Kullanim:  ./yukle dosya.iso        (oldugu gibi indirme linki)
-#            ./yukle -z dosya.iso     (gzip ile sikistirarak)
+
 PORT=${PORT:-8000}
 ZIP=0
 [ "$1" = "-z" ] && { ZIP=1; shift; }
@@ -35,10 +33,3 @@ if [ -n "$CODESPACE_NAME" ]; then
 else
   URL="http://localhost:$PORT/$NAME"
 fi
-
-echo
-echo "Indirme linki (GitHub hesabinla girisli tarayicida ac):"
-echo "  $URL"
-echo
-echo "Indirme bitince Ctrl + C ile sunucuyu kapat."
-wait $SRV
