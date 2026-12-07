@@ -1,0 +1,33 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DisableFormHistory": true,
+    "DisableFirefoxAccounts": true,
+    "OfferToSaveLogins": false,
+    "DontCheckDefaultBrowser": true,
+    "NoDefaultBookmarks": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "DNSOverHTTPS": { "Enabled": false },
+    "Proxy": {
+      "Mode": "manual",
+      "Locked": true,
+      "SOCKSProxy": "127.0.0.1:9050",
+      "SOCKSVersion": 5,
+      "UseProxyForDNS": true
+    },
+    "Preferences": {
+      "privacy.resistFingerprinting": true,
+      "privacy.firstparty.isolate": true,
+      "media.peerconnection.enabled": false,
+      "geo.enabled": false,
+      "network.prefetch-next": false,
+      "network.dns.disablePrefetch": true,
+      "network.predictor.enabled": false,
+      "browser.startup.homepage": "about:blank",
+      "app.update.auto": false
+    }
+  }
+}

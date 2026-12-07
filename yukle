@@ -1,0 +1,44 @@
+#!/bin/bash
+# Kullanim:  ./yukle dosya.iso        (oldugu gibi indirme linki)
+#            ./yukle -z dosya.iso     (gzip ile sikistirarak)
+PORT=${PORT:-8000}
+ZIP=0
+[ "$1" = "-z" ] && { ZIP=1; shift; }
+F="$1"
+[ -n "$F" ] || { echo "kullanim: ./yukle [-z] <dosya>"; exit 1; }
+[ -f "$F" ] || { echo "HATA: '$F' bulunamadi"; exit 1; }
+
+D=$(mktemp -d)
+SRV=""
+trap '[ -n "$SRV" ] && kill $SRV 2>/dev/null; rm -rf "$D"; echo; echo "Sunucu kapatildi."' EXIT INT TERM
+
+NAME=$(basename "$F")
+if [ "$ZIP" = 1 ]; then
+  echo "Sikistiriliyor..."
+  gzip -c -9 "$F" > "$D/$NAME.gz"
+  NAME="$NAME.gz"
+else
+  ln -s "$(realpath "$F")" "$D/$NAME"
+fi
+
+echo "SHA256 (orijinal dosya): $(sha256sum "$F" | cut -d' ' -f1)"
+echo "Indirilecek dosya boyutu: $(du -hL "$D/$NAME" | cut -f1)"
+
+pkill -f "http.server $PORT" 2>/dev/null
+python3 -m http.server "$PORT" --directory "$D" --bind 0.0.0.0 >/dev/null 2>&1 &
+SRV=$!
+sleep 2
+
+if [ -n "$CODESPACE_NAME" ]; then
+  gh codespace ports visibility "$PORT:private" -c "$CODESPACE_NAME" >/dev/null 2>&1
+  URL="https://${CODESPACE_NAME}-${PORT}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}/$NAME"
+else
+  URL="http://localhost:$PORT/$NAME"
+fi
+
+echo
+echo "Indirme linki (GitHub hesabinla girisli tarayicida ac):"
+echo "  $URL"
+echo
+echo "Indirme bitince Ctrl + C ile sunucuyu kapat."
+wait $SRV

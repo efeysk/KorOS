@@ -44,14 +44,32 @@ case "$(cat /proc/cmdline)" in
   mkdir -p /dev/pts /run /tmp
   mount -t devpts devpts /dev/pts 2>/dev/null
   mount -t tmpfs tmpfs /run
+  mkdir -p /dev/shm; mount -t tmpfs tmpfs /dev/shm 2>/dev/null
   mkdir -p /run/user/1000 && chown kor:kor /run/user/1000 && chmod 700 /run/user/1000
   udevd --daemon 2>/dev/null
   udevadm trigger 2>/dev/null
   udevadm settle 2>/dev/null
   seatd -g seat >/var/log/seatd.log 2>&1 &
   sleep 1
-  su kor -s /bin/sh -c "export XDG_RUNTIME_DIR=/run/user/1000 WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1 LIBSEAT_BACKEND=seatd; exec sway -c /etc/kor/sway.conf" >/var/log/sway.log 2>&1
+  su kor -s /bin/sh -c "export XDG_RUNTIME_DIR=/run/user/1000 WLR_RENDERER=pixman LIBSEAT_BACKEND=seatd; exec sway -c /etc/kor/sway.conf" >/var/log/sway.log 2>&1
   echo "Masaustu kapandi. Hata icin: cat /var/log/sway.log"
+  ;;
+esac
+case "$(cat /proc/cmdline)" in
+*kor.gui=xfce*)
+  mkdir -p /dev/pts /run /tmp /var/log
+  mount -t devpts devpts /dev/pts 2>/dev/null
+  mount -t tmpfs tmpfs /run
+  mkdir -p /dev/shm; mount -t tmpfs tmpfs /dev/shm 2>/dev/null
+  mkdir -p /run/dbus /tmp/.X11-unix
+  chmod 1777 /tmp /tmp/.X11-unix
+  udevd --daemon 2>/dev/null
+  udevadm trigger 2>/dev/null
+  udevadm settle 2>/dev/null
+  dbus-uuidgen --ensure
+  dbus-daemon --system 2>/dev/null
+  su kor -s /bin/sh -c "cd /home/kor && exec startx /usr/bin/startxfce4 -- :0 vt1" >/var/log/xfce.log 2>&1
+  echo "Masaustu kapandi. Hata icin: cat /var/log/xfce.log"
   ;;
 esac
 setsid cttyhack /bin/sh
